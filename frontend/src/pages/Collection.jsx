@@ -75,43 +75,43 @@ const Collection = () => {
   }, [sortType])
 
   return (
-    <div className='flex flex-col sm:flex-row gap-1 sm:gap-10 pt-10 border-t'>
+    <div id='collection-page' className='flex flex-col sm:flex-row gap-1 sm:gap-10 pt-10 border-t'>
       
       {/* Filter Options */}
-      <div className='min-w-60'>
-        <p onClick={() => setShowFilter(!showFilter)} className='my-2 text-xl flex items-center cursor-pointer gap-2'>FILTERS
+      <div id='filter-sidebar' className='min-w-60'>
+        <p id='filter-toggle-btn' onClick={() => setShowFilter(!showFilter)} className='my-2 text-xl flex items-center cursor-pointer gap-2'>BỘ LỌC
           <img className={`h-3 sm:hidden ${showFilter ? 'rotate-90' : ''}`} src={assets.dropdown_icon} alt="" />
         </p>
         
         {/* Category Filter */}
-        <div className={`border border-gray-300 pl-5 py-3 mt-6 ${showFilter ? '' : 'hidden'} sm:block`}>
-          <p className='mb-3 text-sm font-medium'>CATEGORIES</p>
+        <div id='category-filter-box' className={`border border-gray-300 pl-5 py-3 mt-6 ${showFilter ? '' : 'hidden'} sm:block`}>
+          <p className='mb-3 text-sm font-medium'>DANH MỤC</p>
           <div className='flex flex-col gap-2 text-sm font-light text-gray-700'>
-            <p className='flex gap-2'>
-            <input className='w-3' type="checkbox" value={'Men'} onChange={toggleCategory} />Men
-            </p>
-            <p className='flex gap-2'>
-            <input className='w-3' type="checkbox" value={'Women'} onChange={toggleCategory} />Women
-            </p>
-            <p className='flex gap-2'>
-            <input className='w-3' type="checkbox" value={'Kids'} onChange={toggleCategory}/>Kids
-            </p>
+            <label htmlFor='filter-category-men' className='flex gap-2 cursor-pointer'>
+              <input id='filter-category-men' name='category' className='w-3' type="checkbox" value={'Men'} onChange={toggleCategory} />Nam
+            </label>
+            <label htmlFor='filter-category-women' className='flex gap-2 cursor-pointer'>
+              <input id='filter-category-women' name='category' className='w-3' type="checkbox" value={'Women'} onChange={toggleCategory} />Nữ
+            </label>
+            <label htmlFor='filter-category-kids' className='flex gap-2 cursor-pointer'>
+              <input id='filter-category-kids' name='category' className='w-3' type="checkbox" value={'Kids'} onChange={toggleCategory}/>Trẻ em
+            </label>
           </div>
         </div>
 
         {/* Subcategory Filter */}
-        <div className={`border border-gray-300 pl-5 py-3 mt-6 my-5 ${showFilter ? '' : 'hidden'} sm:block`}>
-          <p className='mb-3 text-sm font-medium'>TYPE</p>
+        <div id='subcategory-filter-box' className={`border border-gray-300 pl-5 py-3 mt-6 my-5 ${showFilter ? '' : 'hidden'} sm:block`}>
+          <p className='mb-3 text-sm font-medium'>PHÂN LOẠI</p>
           <div className='flex flex-col gap-2 text-sm font-light text-gray-700'>
-            <p className='flex gap-2'>
-            <input className='w-3' type="checkbox" value={'Topwear'} onChange={toggleSubCategory}/>Topwear
-            </p>
-            <p className='flex gap-2'>
-            <input className='w-3' type="checkbox" value={'Bottomwear'} onChange={toggleSubCategory}/>Bottomwear
-            </p>
-            <p className='flex gap-2'>
-            <input className='w-3' type="checkbox" value={'Winterwear'}onChange={toggleSubCategory} />Winterwear
-            </p>
+            <label htmlFor='filter-type-topwear' className='flex gap-2 cursor-pointer'>
+              <input id='filter-type-topwear' name='subCategory' className='w-3' type="checkbox" value={'Topwear'} onChange={toggleSubCategory}/>Áo
+            </label>
+            <label htmlFor='filter-type-bottomwear' className='flex gap-2 cursor-pointer'>
+              <input id='filter-type-bottomwear' name='subCategory' className='w-3' type="checkbox" value={'Bottomwear'} onChange={toggleSubCategory}/>Quần & Chân váy
+            </label>
+            <label htmlFor='filter-type-winterwear' className='flex gap-2 cursor-pointer'>
+              <input id='filter-type-winterwear' name='subCategory' className='w-3' type="checkbox" value={'Winterwear'} onChange={toggleSubCategory} />Đồ thu đông
+            </label>
           </div>
         </div>
       </div>
@@ -119,24 +119,34 @@ const Collection = () => {
       {/* Right Side */}
       <div className='flex-1'>
 
-        <div className='flex justify-between text-base sm:text-2xl mb-4'>
-          <Title text1={'ALL'} text2={'COLLECTIONS'} />
+        <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-base sm:text-2xl mb-3'>
+          <Title text1={'TẤT CẢ'} text2={'BỘ SƯU TẬP'} />
           {/* Product Sort */}
-          <select onChange={(e)=>setSortType(e.target.value)} className='border-2 border-gray-300 text-sm px-2'>
-            <option value="relevant">Sort by: Relevant</option>
-            <option value="low-high">Sort by: Low to High</option>
-            <option value="high-low">Sort by: High to Low</option>
+          <select id='product-sort-select' name='sortType' onChange={(e)=>setSortType(e.target.value)} className='border-2 border-gray-300 text-sm px-2 py-1.5'>
+            <option value="relevant">Sắp xếp: Phổ biến nhất</option>
+            <option value="low-high">Sắp xếp: Giá thấp đến cao</option>
+            <option value="high-low">Sắp xếp: Giá cao đến thấp</option>
           </select>
         </div>
 
+        <p className='text-sm text-gray-600 mb-6 leading-relaxed'>
+          Khám phá trọn bộ các thiết kế thời trang nam, nữ và trẻ em theo mùa của Unikclo. Từng sản phẩm được chú trọng vào chất liệu bền đẹp, phom dáng dễ mặc và tính ứng dụng linh hoạt cho mọi hoàn cảnh.
+        </p>
+
         {/* Map Products */}
-        <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 gap-y-6'>
-          {
-            filterProducts.map((item, index) => (
-              <ProductItem key={index} id={item._id} name={item.name} price={item.price} image={item.image} />
-            ))
-          }
-        </div>
+        {filterProducts.length > 0 ? (
+          <div id='collection-products-grid' className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 gap-y-6'>
+            {
+              filterProducts.map((item, index) => (
+                <ProductItem key={index} id={item._id} name={item.name} price={item.price} image={item.image} />
+              ))
+            }
+          </div>
+        ) : (
+          <p id='collection-empty-message' className='text-center text-gray-500 py-12 text-sm'>
+            Không tìm thấy sản phẩm nào phù hợp với tiêu chí lọc hiện tại.
+          </p>
+        )}
 
       </div>
     </div>

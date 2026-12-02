@@ -20,14 +20,14 @@ const RelatedProducts = ({category, subCategory}) => {
         }
     }, [products])
   return (
-    <div className='my-24'>
+    <div id='related-products-section' className='my-24'>
       <div className='text-center text-3xl py-2'>
-        <Title text1={'RELATED'} text2={'PRODUCTS'} />
+        <Title text1={'SẢN PHẨM'} text2={'LIÊN QUAN'} />
       </div>
 
-      <div className='grid grid-cols-2 sm:grid-cols-3 md:rid-cols-4 lg:grid-cols-5 gap-4 gap-y-6'>
+      <div id='related-products-grid' className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 gap-y-6'>
         {related.map((item, index) => (
-            <ProductItem key={index} id={item._id} name={item.name} price={item.price} image={item.image} />
+            <ProductItem key={index} id={item._id} name={item.name} price={item.price} image={item.image} idPrefix='related-product' />
         ))}
       </div>
     </div>

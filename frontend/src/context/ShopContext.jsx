@@ -8,19 +8,34 @@ export const ShopContext = createContext();
 
 const ShopContextProvider = (props) => {
 
-    const currency = '$';
-    const delivery_fee = 10;
+    const currency = '₫';
+    const delivery_fee = 30000;
     const backendUrl = import.meta.env.VITE_BACKEND_URL;
-    const [search, setSearch] = useState([]);
+    const [search, setSearch] = useState('');
     const [showSearch, setShowSearch] = useState(false);
     const [cartItems, setCartItems] = useState({});
     const [products, setProducts] = useState([]);
     const [token, setToken] = useState('');
     const navigate = useNavigate();
 
+    const normalizeVndPrice = (price) => {
+        const num = Number(price || 0);
+        return num > 0 && num < 10000 ? num * 1000 : num;
+    }
+
+    const formatPrice = (amount) => {
+        const vnd = normalizeVndPrice(amount);
+        return `${new Intl.NumberFormat('vi-VN').format(vnd)} ${currency}`;
+    }
+
+    const clearInvalidSession = () => {
+        localStorage.removeItem('token');
+        setToken('');
+    }
+
     const addToCart = async (itemId, size) => {
         if (!size) {
-            toast.error('Please Select Product Size');
+            toast.warning('Vui lòng chọn kích cỡ sản phẩm trước khi thêm vào giỏ hàng!');
             return;
         }
 
@@ -44,13 +59,23 @@ const ShopContextProvider = (props) => {
 
         if (token) {
             try {
-                await axios.post(backendUrl + '/api/cart/add', {itemId, size}, {headers: {token}});
-
+                const res = await axios.post(backendUrl + '/api/cart/add', {itemId, size}, {headers: {token}});
+                if (res.data && res.data.invalidToken) {
+                    clearInvalidSession();
+                    toast.warning('Phiên đăng nhập cũ không còn hợp lệ, vui lòng đăng nhập lại để đồng bộ giỏ hàng.');
+                    return;
+                }
+                if (res.data && res.data.success === false) {
+                    toast.error(res.data.message || 'Không thể thêm sản phẩm vào giỏ hàng.');
+                    return;
+                }
+                toast.success('Đã thêm sản phẩm vào giỏ hàng!');
             } catch (error) {
                 console.log(error);
-                toast.error(error.message);
-                
+                toast.error('Không thể đồng bộ giỏ hàng: ' + error.message);
             }
+        } else {
+            toast.success('Đã thêm sản phẩm vào giỏ hàng!');
         }
     }
 
@@ -101,12 +126,30 @@ const ShopContextProvider = (props) => {
 
         if (token) {
             try {
-                await axios.post(backendUrl + '/api/cart/update', {itemId, size, quantity}, {headers: {token}});
-
+                const res = await axios.post(backendUrl + '/api/cart/update', {itemId, size, quantity}, {headers: {token}});
+                if (res.data && res.data.invalidToken) {
+                    clearInvalidSession();
+                    toast.warning('Phiên đăng nhập cũ không còn hợp lệ, vui lòng đăng nhập lại.');
+                    return;
+                }
+                if (res.data && res.data.success === false) {
+                    toast.error(res.data.message || 'Không thể cập nhật giỏ hàng.');
+                    return;
+                }
+                if (quantity === 0) {
+                    toast.info('Đã xóa sản phẩm khỏi giỏ hàng.');
+                } else {
+                    toast.success('Đã cập nhật số lượng sản phẩm.');
+                }
             } catch (error) {
                 console.log(error);
-                toast.error(error.message);
-                
+                toast.error('Không thể đồng bộ giỏ hàng: ' + error.message);
+            }
+        } else {
+            if (quantity === 0) {
+                toast.info('Đã xóa sản phẩm khỏi giỏ hàng.');
+            } else {
+                toast.success('Đã cập nhật số lượng sản phẩm.');
             }
         }
     }
@@ -116,7 +159,11 @@ const ShopContextProvider = (props) => {
             const res = await axios.get(backendUrl + '/api/product/list')
             // console.log(res.data.products);
             if (res.data.success) {
-                setProducts(res.data.products)
+                const normalizedProducts = res.data.products.map((product) => ({
+                    ...product,
+                    price: normalizeVndPrice(product.price),
+                }));
+                setProducts(normalizedProducts)
             }
             else {
                 toast.error(res.data.message)
@@ -133,6 +180,8 @@ const ShopContextProvider = (props) => {
             const response = await axios.post(backendUrl + '/api/cart/get', {}, {headers: {token}});
             if (response.data.success) {
                 setCartItems(response.data.cartData);
+            } else if (response.data.invalidToken) {
+                clearInvalidSession();
             }
 
         } catch (error) {
@@ -152,7 +201,7 @@ const ShopContextProvider = (props) => {
         }
     }, [])
     const value = {
-        products, currency, delivery_fee,
+        products, currency, delivery_fee, formatPrice,
         search, setSearch, showSearch, setShowSearch,
         cartItems, addToCart, setCartItems,
         getCartCount,  updateQuantity,
