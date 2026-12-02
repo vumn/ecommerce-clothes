@@ -4,20 +4,27 @@ import Title from '../components/Title';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 
+const statusLabels = {
+  'Order Placed': 'Đã đặt hàng',
+  'Packing': 'Đang đóng gói',
+  'Shipped': 'Đang vận chuyển',
+  'Out for delivery': 'Đang giao hàng',
+  'Delivered': 'Đã giao thành công',
+}
+
 const Orders = () => {
 
-  const {backendUrl, token, currency} = useContext(ShopContext);
+  const {backendUrl, token, formatPrice} = useContext(ShopContext);
 
   const [orderData, setOrderData] = useState([])
 
-  const loadOrderData = async () => {
+  const loadOrderData = async (showToast = false) => {
     try {
       if (!token) {
         return null;
       }
 
       const response = await axios.post(backendUrl+'/api/order/userorders', {}, {headers:{token}})
-      // console.log(response.data);
       if (response.data.success) {
         let allOrdersItem = []
         response.data.orders.map((order) => {
@@ -29,13 +36,15 @@ const Orders = () => {
             allOrdersItem.push(item)
           })
         })
-        // console.log(allOrdersItem);
         setOrderData(allOrdersItem.reverse())
+        if (showToast) {
+          toast.info('Đã cập nhật trạng thái đơn hàng mới nhất!')
+        }
       }
       
     } catch (error) {
       console.log(error);
-      toast.error(error.message);
+      toast.error('Không thể tải danh sách đơn hàng: ' + error.message);
     }
   }
 
@@ -44,43 +53,45 @@ const Orders = () => {
   }, [token])
 
   return (
-    <div className='border-t pt-16'>
+    <div id='orders-page' className='border-t pt-16'>
       
       <div className='text-2xl'>
-        <Title text1={'MY'} text2={'ORDERS'} />
+        <Title text1={'ĐƠN HÀNG'} text2={'CỦA TÔI'} />
       </div>
 
-      <div>
-        {
+      <div id='orders-list'>
+        {orderData.length === 0 ? (
+          <p id='orders-empty-message' className='text-gray-500 py-8 text-sm'>Bạn chưa có đơn hàng nào.</p>
+        ) : (
           orderData.map((item,index) => (
-            <div key={index} className='py-4 border-t border-b text-gray-700 flex flex-col md:flex-row md:items-center md:justify-between gap-4'>
+            <div id={`order-item-${index}`} key={index} className='order-item-row py-4 border-t border-b text-gray-700 flex flex-col md:flex-row md:items-center md:justify-between gap-4'>
               <div className='flex items-start gap-6 text-sm'>
-                <img  className='w-16 sm:w-20' src={item.image[0]} alt="" />
+                <img className='w-16 sm:w-20' src={item.image[0]} alt={item.name} />
                 <div>
-                  <p className='sm:text-base font-medium'>{item.name}</p>
-                  <div className='flex items-center gap-3 mt-2 text-base text-gray-700'>
-                    <p>{currency}{item.price}</p>
-                    <p>Quantity: {item.quantity}</p>
-                    <p>Size: {item.size}</p>
+                  <p id={`order-item-name-${index}`} className='sm:text-base font-medium'>{item.name}</p>
+                  <div className='flex flex-wrap items-center gap-3 mt-2 text-base text-gray-700'>
+                    <p id={`order-item-price-${index}`}>{formatPrice(item.price)}</p>
+                    <p id={`order-item-qty-${index}`}>Số lượng: {item.quantity}</p>
+                    <p id={`order-item-size-${index}`}>Kích cỡ: {item.size}</p>
                   </div>
                   <p className='mt-1'>
-                    Date: <span className='text-gray-400'>{new Date(item.date).toDateString()}</span>
+                    Ngày đặt: <span className='text-gray-400'>{new Date(item.date).toLocaleDateString('vi-VN')}</span>
                   </p>
                   <p className='mt-1'>
-                    Payment: <span className='text-gray-400'>{item.paymentMethod}</span>
+                    Thanh toán: <span className='text-gray-400'>{item.paymentMethod === 'COD' ? 'Khi nhận hàng (COD)' : item.paymentMethod}</span>
                   </p>
                 </div>
               </div>
               <div className='md:w-1/2 flex justify-between'>
                   <div className='flex items-center gap-2'>
                     <p className='min-w-2 rounded-full h-2 bg-green-500'></p>
-                    <p className='text-sm md:text-base'>{item.status}</p>
+                    <p id={`order-status-${index}`} className='text-sm md:text-base'>{statusLabels[item.status] || item.status}</p>
                   </div>
-                  <button onClick={loadOrderData} className='border px-4 py-2 text-sm font-medium rounded-sm'>Track Order</button>
+                  <button id={`track-order-btn-${index}`} name={`trackOrder_${index}`} type='button' onClick={() => loadOrderData(true)} className='border px-4 py-2 text-sm font-medium rounded-sm hover:bg-gray-50'>Cập nhật trạng thái</button>
               </div>
             </div>
           ))
-        }
+        )}
       </div>
     </div>
   )

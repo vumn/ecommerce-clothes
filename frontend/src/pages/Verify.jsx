@@ -18,14 +18,16 @@ const Verify = () => {
             const response = await axios.post(backendUrl+'/api/order/verifyStripe', {success, orderId}, {headers:{token}})
             if (response.data.success) {
                 setCartItems({})
+                toast.success('Thanh toán thành công! Đơn hàng của bạn đã được xác nhận.')
                 navigate('/orders')
             } 
             else {
+                toast.error('Thanh toán không thành công hoặc đã bị hủy.')
                 navigate('/cart')
             }
         } catch (error) {
             console.log(error);
-            toast.error(error.message)
+            toast.error('Lỗi xác thực thanh toán: ' + error.message)
         }
     }
 
@@ -33,8 +35,8 @@ const Verify = () => {
         verifyPayment()
     }, [token])
   return (
-    <div>
-      
+    <div className='py-20 text-center text-gray-600 text-sm'>
+      Đang xác thực giao dịch thanh toán, vui lòng chờ trong giây lát...
     </div>
   )
 }

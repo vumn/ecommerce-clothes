@@ -20,9 +20,10 @@ const Login = () => {
         if (response.data.success) {
           setToken(response.data.token)
           localStorage.setItem('token', response.data.token)
+          toast.success('Đăng ký tài khoản thành công!')
         }
         else {
-          toast.error(response.data.message)
+          toast.error(response.data.message || 'Đăng ký không thành công.')
         }
       }
       else {
@@ -30,15 +31,16 @@ const Login = () => {
         if (response.data.success) {
           setToken(response.data.token)
           localStorage.setItem('token', response.data.token)
+          toast.success('Đăng nhập thành công!')
         }
         else {
-          toast.error(response.data.message)
+          toast.error(response.data.message || 'Sai email hoặc mật khẩu.')
         }
         
       }
     } catch (error) {
       console.log(error);
-      toast.error(error.message)
+      toast.error('Không thể kết nối máy chủ: ' + error.message)
     }
   }
 
@@ -49,26 +51,30 @@ const Login = () => {
   }, [token])
 
   return (
-    <form onSubmit={onSubmitHandler} className='flex flex-col items-center w-[90%] sm:max-w-96 m-auto mt-14 gap-4 text-gray-800'>
+    <form id='auth-form' name='authForm' onSubmit={onSubmitHandler} className='flex flex-col items-center w-[90%] sm:max-w-96 m-auto mt-14 gap-4 text-gray-800'>
       <div className='inline-flex items-center gap-2 mb-2 mt-10'>
-        <p className=' text-3xl'>{currentState}</p>
+        <p id='auth-form-title' className='text-3xl'>{currentState === 'Login' ? 'Đăng Nhập' : 'Đăng Ký'}</p>
         <hr className='border-none h-[1.5px] w-8 bg-gray-800' />
       </div>
-      {currentState === 'Login' ? '' : <input onChange={(e) => setName(e.target.value)}  value={name} type="text" className='w-full px-3 py-2 border border-gray-800' placeholder='Name' required/>}
-      <input onChange={(e) => setEmail(e.target.value)}  value={email} type="email" className='w-full px-3 py-2 border border-gray-800' placeholder='Email' required />
-      <input onChange={(e) => setPassword(e.target.value)}  value={password} type="password" className='w-full px-3 py-2 border border-gray-800' placeholder='Password' required/>
+      {currentState === 'Login' ? '' : <input id='auth-name-input' name='name' onChange={(e) => setName(e.target.value)} value={name} type="text" className='w-full px-3 py-2 border border-gray-800' placeholder='Họ và tên' required/>}
+      <input id='auth-email-input' name='email' onChange={(e) => setEmail(e.target.value)} value={email} type="email" className='w-full px-3 py-2 border border-gray-800' placeholder='Địa chỉ email' required />
+      <input id='auth-password-input' name='password' onChange={(e) => setPassword(e.target.value)} value={password} type="password" className='w-full px-3 py-2 border border-gray-800' placeholder='Mật khẩu' required/>
       <div className='w-full flex justify-between text-sm mt-[-8px]'>
-        <p className='cursor-pointer'>
-          Forgot your password?
+        <p
+          id='forgot-password-link'
+          onClick={() => toast.info('Vui lòng liên hệ CSKH qua email cskh@unikclo.vn để được hỗ trợ đặt lại mật khẩu.')}
+          className='cursor-pointer hover:underline'
+        >
+          Quên mật khẩu?
         </p>
         {
           currentState === 'Login' ? 
-          <p onClick={() => setCurrentState('Sign Up')} className='cursor-pointer'>Create account</p> :
-          <p onClick={() => setCurrentState('Login')} className='cursor-pointer'>Login Here</p>
+          <p id='toggle-auth-mode-btn' onClick={() => setCurrentState('Sign Up')} className='cursor-pointer hover:underline'>Tạo tài khoản mới</p> :
+          <p id='toggle-auth-mode-btn' onClick={() => setCurrentState('Login')} className='cursor-pointer hover:underline'>Đăng nhập tại đây</p>
         }
       </div>
-      <button className='bg-black text-white font-light px-8 py-2 mt-4'>
-        {currentState === 'Login' ? 'Sign In' : 'Sign Up'}
+      <button id='auth-submit-btn' name='authSubmit' type='submit' className='bg-black text-white font-light px-8 py-2 mt-4'>
+        {currentState === 'Login' ? 'Đăng nhập' : 'Đăng ký'}
       </button>
     </form>
   )
