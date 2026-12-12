@@ -37,15 +37,15 @@ const List = ({token}) => {
     try {
       const response = await axios.post(backendUrl + '/api/product/remove', {id}, {headers:{token}})
       if (response.data.success) {
-        toast.success('Đã xóa sản phẩm khỏi hệ thống!')
+        toast.success(response.data.message || 'Đã ngừng kinh doanh sản phẩm!')
         await fetchList();
       }
       else {
-        toast.error(response.data.message || 'Không thể xóa sản phẩm.')
+        toast.error(response.data.message || 'Không thể ngừng kinh doanh sản phẩm.')
       }
     } catch (error) {
       console.log(error)
-      toast.error('Lỗi khi xóa sản phẩm: ' + error.message)
+      toast.error('Lỗi khi ngừng kinh doanh sản phẩm: ' + error.message)
     }
   }
 
@@ -101,9 +101,10 @@ const List = ({token}) => {
                   name={`removeProduct_${item._id}`}
                   type='button'
                   onClick={() => removeProduct(item._id)}
+                  title='Ẩn sản phẩm khỏi cửa hàng nhưng vẫn giữ nguyên lịch sử đơn hàng đã đặt'
                   className='text-red-600 hover:text-red-800 font-medium px-2 py-1 cursor-pointer'
                 >
-                  Xóa
+                  Ngừng bán
                 </button>
               </div>
             </div>

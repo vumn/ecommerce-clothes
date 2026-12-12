@@ -83,6 +83,7 @@ const ShopContextProvider = (props) => {
         let totalAmount = 0;
         for (const items in cartItems) {
             let itemInfo = products.find((product) => product._id === items);
+            if (!itemInfo) continue;
             for (const item in cartItems[items]) {
                 try {
                     if (cartItems[items][item] > 0) {
@@ -102,6 +103,9 @@ const ShopContextProvider = (props) => {
     const getCartCount = () => {
         let totalCount = 0;
         for (const items in cartItems) {
+            if (products.length > 0 && !products.some((product) => product._id === items)) {
+                continue;
+            }
             for (const item in cartItems[items]) {
                 try {
                     // If user already choose product and size

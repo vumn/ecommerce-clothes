@@ -70,8 +70,7 @@ import support_img from './support_img.png'
 import menu_icon from './menu_icon.png'
 import about_img from './about_img.png'
 import contact_img from './contact_img.png'
-import razorpay_logo from './razorpay_logo.png'
-import stripe_logo from './stripe_logo.png'
+import momo_logo from './momo_logo.svg'
 import cross_icon from './cross_icon.png'
 
 export const assets = {
@@ -90,8 +89,7 @@ export const assets = {
     menu_icon,
     about_img,
     contact_img,
-    razorpay_logo,
-    stripe_logo,
+    momo_logo,
     cross_icon
 }
 
