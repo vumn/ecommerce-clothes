@@ -8,7 +8,8 @@ import { toast } from 'react-toastify'
 
 const PlaceOrder = () => {
 
-  const [method, setMethod] = useState('cod'); // == Cash On Delivery
+  const [method, setMethod] = useState('cod'); // 'cod' | 'momo'
+  const [submitting, setSubmitting] = useState(false);
   const {navigate, backendUrl, token, cartItems, setCartItems, getCartAmount, delivery_fee, products} = useContext(ShopContext);
   const [formData, setFormData] = useState({
     fName:"",
@@ -29,6 +30,7 @@ const PlaceOrder = () => {
 
   const onSubmitHandler = async (event) => {
     event.preventDefault()
+    if (submitting) return
     try {
       if (!token) {
         toast.warning('Vui lòng đăng nhập để tiến hành đặt hàng!')
@@ -62,6 +64,8 @@ const PlaceOrder = () => {
         amount: getCartAmount() + delivery_fee,
       }
 
+      setSubmitting(true)
+
       switch(method) {
         // api call for COD
         case 'cod': {
@@ -77,20 +81,15 @@ const PlaceOrder = () => {
           }
           break;
         }
-        case 'stripe': {
-          const responseStripe = await axios.post(backendUrl+'/api/order/stripe', orderData, {headers:{token}})
-          if (responseStripe.data.success) {
-            const {session_url} = responseStripe.data
-            toast.info('Đang chuyển hướng đến cổng thanh toán Stripe...')
-            window.location.replace(session_url)
+        case 'momo': {
+          const responseMoMo = await axios.post(backendUrl+'/api/order/momo', orderData, {headers:{token}})
+          if (responseMoMo.data.success && responseMoMo.data.payUrl) {
+            toast.info('Đang chuyển hướng đến cổng thanh toán MoMo...')
+            window.location.replace(responseMoMo.data.payUrl)
           }
           else {
-            toast.error(responseStripe.data.message || 'Không thể khởi tạo thanh toán Stripe.')
+            toast.error(responseMoMo.data.message || 'Không thể khởi tạo thanh toán MoMo.')
           }
-          break;
-        }
-        case 'razorpay': {
-          toast.info('Phương thức thanh toán Razorpay hiện chưa hỗ trợ tại Việt Nam. Vui lòng chọn COD hoặc Stripe.')
           break;
         }
         default: break;
@@ -99,7 +98,8 @@ const PlaceOrder = () => {
     } catch (error) {
       console.log(error);
       toast.error('Lỗi khi đặt hàng: ' + error.message);
-      
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -134,21 +134,34 @@ const PlaceOrder = () => {
           <Title text1={'PHƯƠNG THỨC'} text2={'THANH TOÁN'} />
           {/* Payment Method Selection */}
           <div id='payment-methods' className='flex gap-3 flex-col lg:flex-row'>
-            <div id='payment-method-stripe' onClick={() => setMethod('stripe')} className='flex items-center gap-3 border p-2 px-3 cursor-pointer'>
-              <p className={`min-w-3.5 h-3.5 border rounded-full ${method === 'stripe' ? 'bg-green-400' : ''}`}></p>
-              <img className='h-5 mx-4' src={assets.stripe_logo} alt="Stripe" />
+            <div
+              id='payment-method-momo'
+              onClick={() => setMethod('momo')}
+              className={`flex items-center gap-3 border p-2.5 px-4 cursor-pointer transition ${method === 'momo' ? 'border-[#A50064] bg-[#A50064]/5' : ''}`}
+            >
+              <p className={`min-w-3.5 h-3.5 border rounded-full ${method === 'momo' ? 'bg-[#A50064] border-[#A50064]' : ''}`}></p>
+              <img className='h-6 w-6' src={assets.momo_logo} alt="MoMo" />
+              <p className='text-gray-700 text-sm font-medium whitespace-nowrap'>CHUYỂN KHOẢN QUA MOMO</p>
             </div>
-            <div id='payment-method-razorpay' onClick={() => setMethod('razorpay')} className='flex items-center gap-3 border p-2 px-3 cursor-pointer'>
-              <p className={`min-w-3.5 h-3.5 border rounded-full ${method === 'razorpay' ? 'bg-green-400' : ''}`}></p>
-              <img className='h-5 mx-4' src={assets.razorpay_logo} alt="Razorpay" />
-            </div>
-            <div id='payment-method-cod' onClick={() => setMethod('cod')} className='flex items-center gap-3 border p-2 px-3 cursor-pointer'>
-              <p className={`min-w-3.5 h-3.5 border rounded-full ${method === 'cod' ? 'bg-green-400' : ''}`}></p>
-              <p className='text-gray-500 text-sm font-medium mx-4'>THANH TOÁN KHI NHẬN HÀNG (COD)</p>
+            <div
+              id='payment-method-cod'
+              onClick={() => setMethod('cod')}
+              className={`flex items-center gap-3 border p-2.5 px-4 cursor-pointer transition ${method === 'cod' ? 'border-green-500 bg-green-50/40' : ''}`}
+            >
+              <p className={`min-w-3.5 h-3.5 border rounded-full ${method === 'cod' ? 'bg-green-500 border-green-500' : ''}`}></p>
+              <p className='text-gray-700 text-sm font-medium whitespace-nowrap'>THANH TOÁN KHI NHẬN HÀNG (COD)</p>
             </div>
           </div>
           <div className='w-full text-end mt-8'>
-            <button id='place-order-submit-btn' name='placeOrderSubmit' type='submit' className='bg-black text-white px-16 py-3 text-sm'>ĐẶT HÀNG</button>
+            <button
+              id='place-order-submit-btn'
+              name='placeOrderSubmit'
+              type='submit'
+              disabled={submitting}
+              className='bg-black text-white px-16 py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed'
+            >
+              {submitting ? 'ĐANG XỬ LÝ...' : 'ĐẶT HÀNG'}
+            </button>
           </div>
         </div>
       </div>

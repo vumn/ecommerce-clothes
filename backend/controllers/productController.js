@@ -1,5 +1,6 @@
 import {v2 as cloudinary} from 'cloudinary'
 import Product from '../models/Product.js'
+import User from '../models/User.js'
 
 // add product
 const addProduct = async (req, res) => {
@@ -50,7 +51,7 @@ const addProduct = async (req, res) => {
 const listProduct = async(req, res) => {
 
     try {
-        const products = await  Product.find({});
+        const products = await Product.find({ isDeleted: { $ne: true } });
         res.json({success: true, products});
     }   
     catch (error) {
@@ -64,7 +65,7 @@ const singleProduct = async(req, res) => {
 
     try {
         const {productId} = req.body;
-        const product = await Product.findById(productId);
+        const product = await Product.findOne({ _id: productId, isDeleted: { $ne: true } });
         res.json({success:true, product})
     } catch (error) {
         res.json({success:false, message:error.message});
@@ -77,8 +78,31 @@ const singleProduct = async(req, res) => {
 const removeProduct = async(req, res) => {
 
     try {
-        await Product.findByIdAndDelete(req.body.id);
-        res.json({success:true, message: "Product removed"});
+        const productId = req.body.id;
+        if (!productId) {
+            return res.json({ success: false, message: "Vui lòng cung cấp ID sản phẩm" });
+        }
+
+        const product = await Product.findByIdAndUpdate(
+            productId,
+            { isDeleted: true, deletedAt: Date.now() },
+            { new: true }
+        );
+
+        if (!product) {
+            return res.json({ success: false, message: "Không tìm thấy sản phẩm" });
+        }
+
+        // Dọn sạch sản phẩm đã ngừng kinh doanh khỏi giỏ hàng của toàn bộ người dùng
+        await User.updateMany(
+            { [`cartData.${productId}`]: { $exists: true } },
+            { $unset: { [`cartData.${productId}`]: "" } }
+        );
+
+        res.json({
+            success: true,
+            message: "Đã ngừng kinh doanh sản phẩm và cập nhật lại giỏ hàng"
+        });
     } catch (error) {
         res.json({success:false, message:error.message});
         console.error("Error in removeProduct", error);

@@ -82,12 +82,19 @@ const Orders = ({ token }) => {
               <div>
                 <div>
                   {order.items.map((item, idx) => {
-                    if (idx === order.items.length - 1) {
-                      return <p className='py-0.5' key={idx}>{item.name} x {item.quantity} <span>({item.size})</span></p>
-                    }
-                    else {
-                      return <p className='py-0.5' key={idx}>{item.name} x {item.quantity} <span>({item.size})</span>,</p>
-                    }
+                    const isLast = idx === order.items.length - 1;
+                    return (
+                      <p className='py-0.5 flex flex-wrap items-center gap-1.5' key={idx}>
+                        <span>
+                          {item.name} x {item.quantity} <span>({item.size})</span>{isLast ? '' : ','}
+                        </span>
+                        {item.isDiscontinued && (
+                          <span className='inline-block text-[11px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200'>
+                            Đã ngừng kinh doanh
+                          </span>
+                        )}
+                      </p>
+                    )
                   })}
                 </div>
                 <p id={`admin-order-customer-${order._id}`} className='mt-3 mb-2 font-medium'>{order.address.fName + " " + order.address.lName}</p>
@@ -99,7 +106,7 @@ const Orders = ({ token }) => {
               </div>
               <div>
                 <p className='text-sm sm:text-[15px]'>Số mặt hàng: {order.items.length}</p>
-                <p className='mt-3'>Phương thức: {order.paymentMethod === 'COD' ? 'COD' : order.paymentMethod}</p>
+                <p className='mt-3'>Phương thức: {order.paymentMethod === 'COD' ? 'COD' : order.paymentMethod === 'MoMo' ? 'Chuyển khoản MoMo' : order.paymentMethod}</p>
                 <p>Thanh toán: {order.payment ? 'Đã thanh toán' : 'Chờ thanh toán'}</p>
                 <p>Ngày đặt: {new Date(order.date).toLocaleDateString('vi-VN')}</p>
               </div>

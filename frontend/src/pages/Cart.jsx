@@ -15,6 +15,7 @@ const Cart = () => {
     if (products.length > 0) {
       const tempData = [];
       for (const items in cartItems) {
+        if (!products.some((product) => product._id === items)) continue;
         for (const item in cartItems[items]) {
           if (cartItems[items][item] > 0) {
             tempData.push({

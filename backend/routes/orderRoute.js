@@ -1,5 +1,5 @@
 import express from 'express'
-import {placeOrder, placeOrderRazorpay, placeOrderStripe, allOrders, userOrders, updateStatus, verifyStripe} from '../controllers/orderController.js'
+import {placeOrder, placeOrderMoMo, verifyMoMo, momoIpn, allOrders, userOrders, updateStatus} from '../controllers/orderController.js'
 import adminAuth from '../middleware/adminAuth.js'
 import authUser from '../middleware/auth.js'
 
@@ -9,15 +9,15 @@ const orderRouter = express.Router()
 orderRouter.post("/list", adminAuth, allOrders)
 orderRouter.post("/status", adminAuth, updateStatus)
 
-// payment featuress
+// payment features
 orderRouter.post("/place", authUser, placeOrder)
-orderRouter.post("/stripe", authUser, placeOrderStripe)
-orderRouter.post("/razorpay", authUser, placeOrderRazorpay)
+orderRouter.post("/momo", authUser, placeOrderMoMo)
 
 // user feature
 orderRouter.post("/userorders", authUser, userOrders)
 
-// verify payment
-orderRouter.post('/verifyStripe', authUser, verifyStripe)
+// verify payment & IPN callback
+orderRouter.post('/verifyMoMo', authUser, verifyMoMo)
+orderRouter.post('/momo-ipn', momoIpn)
 
 export default orderRouter

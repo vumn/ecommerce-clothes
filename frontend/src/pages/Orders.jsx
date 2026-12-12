@@ -66,9 +66,19 @@ const Orders = () => {
           orderData.map((item,index) => (
             <div id={`order-item-${index}`} key={index} className='order-item-row py-4 border-t border-b text-gray-700 flex flex-col md:flex-row md:items-center md:justify-between gap-4'>
               <div className='flex items-start gap-6 text-sm'>
-                <img className='w-16 sm:w-20' src={item.image[0]} alt={item.name} />
+                <img className={`w-16 sm:w-20 ${item.isDiscontinued ? 'opacity-65 grayscale-[30%]' : ''}`} src={item.image[0]} alt={item.name} />
                 <div>
-                  <p id={`order-item-name-${index}`} className='sm:text-base font-medium'>{item.name}</p>
+                  <div className='flex flex-wrap items-center gap-2'>
+                    <p id={`order-item-name-${index}`} className='sm:text-base font-medium'>{item.name}</p>
+                    {item.isDiscontinued && (
+                      <span
+                        id={`order-item-discontinued-${index}`}
+                        className='inline-block text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-500 border border-gray-300 font-normal'
+                      >
+                        Đã ngừng kinh doanh
+                      </span>
+                    )}
+                  </div>
                   <div className='flex flex-wrap items-center gap-3 mt-2 text-base text-gray-700'>
                     <p id={`order-item-price-${index}`}>{formatPrice(item.price)}</p>
                     <p id={`order-item-qty-${index}`}>Số lượng: {item.quantity}</p>
@@ -78,7 +88,7 @@ const Orders = () => {
                     Ngày đặt: <span className='text-gray-400'>{new Date(item.date).toLocaleDateString('vi-VN')}</span>
                   </p>
                   <p className='mt-1'>
-                    Thanh toán: <span className='text-gray-400'>{item.paymentMethod === 'COD' ? 'Khi nhận hàng (COD)' : item.paymentMethod}</span>
+                    Thanh toán: <span className='text-gray-400'>{item.paymentMethod === 'COD' ? 'Khi nhận hàng (COD)' : item.paymentMethod === 'MoMo' ? 'Chuyển khoản MoMo' : item.paymentMethod}</span>
                   </p>
                 </div>
               </div>
